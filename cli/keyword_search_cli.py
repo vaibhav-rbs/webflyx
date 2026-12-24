@@ -1,5 +1,6 @@
 import argparse
-from search_handler import search
+from search_handler import Preprocessor
+s = Preprocessor()
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
@@ -13,7 +14,7 @@ def main() -> None:
         case "search":
             # print the search query here
             print(f"Searching for: {args.query}")
-            for r in search(args.query):
+            for r in s.search(args.query):
                 print(r,)
         case _:
             parser.print_help()

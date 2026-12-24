@@ -4,37 +4,41 @@ from collections import defaultdict
 import json
 from nltk.stem import PorterStemmer
 
-stemmer = PorterStemmer()
+class DataLoad:
+    @classmethod
+    def fetch(cls, args):
+        dataloader = search_utils.LocalDataLoader()
+        dataloaderservice = search_utils.DataLoaderService(dataloader)
+        return dataloaderservice.load(args) 
 
-mappings = defaultdict(dict)
-for s in string.punctuation: mappings[s] = ''
-table = str.maketrans(dict(mappings))
+class Preprocessor:
+    def __init__(self):
+        self.stemmer = PorterStemmer()
+        mappings = defaultdict(dict)
+        self.table = str.maketrans(dict(mappings))
+        for s in string.punctuation: mappings[s] = ''
+        self.records = json.loads(DataLoad.fetch('data/movies.json'))
+        self.stopwords = self.process_stop_words(DataLoad.fetch('data/stopwords.txt').splitlines())
 
-dataloader = search_utils.LocalDataLoader()
-dataloaderservice = search_utils.DataLoaderService(dataloader)
-records = json.loads(dataloaderservice.load('data/movies.json'))
+    def clean(self, sentence):
+        return sentence.lower().translate(self.table)
 
-def clean(sentence):
-    return sentence.lower().translate(table)
-
-def process_stop_words(stopwords):
-    cleaned = [clean(stopword) for stopword in stopwords]
-    return cleaned
-
-stopwords = process_stop_words(dataloaderservice.load('data/stopwords.txt').splitlines())
-
-def search(keyword):
-    results = set()
-    keyword_tokens = tokenizer(clean(keyword))
-    for record in records['movies']:
-        title = clean(record['title'])
-        for keyword in keyword_tokens:
-            if keyword in title:
-                results.add(record['title'])
-    return list(results)
+    def process_stop_words(self, stopwords):
+        cleaned = [self.clean(stopword) for stopword in stopwords]
+        return cleaned
 
 
-def tokenizer(sentence):
-    return [stemmer.stem(word) for word in sentence.split() if  word not in stopwords ]   
+    def search(self, keyword):
+        results = set()
+        keyword_tokens = self.tokenizer(self.clean(keyword))
+        for record in self.records['movies']:
+            title = self.clean(record['title'])
+            for keyword in keyword_tokens:
+                if keyword in title:
+                    results.add(record['title'])
+        return list(results)
 
+    def tokenizer(self, sentence):
+        return [self.stemmer.stem(word) for word in sentence.split() if  word not in self.stopwords ]   
+    
 
