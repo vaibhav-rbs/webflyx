@@ -6,53 +6,65 @@ from collections import defaultdict
 
 from nltk.stem import PorterStemmer
 
-from lib import keyword_search
+from lib import datarepo
 class DataLoad:
     @classmethod
     def fetch(cls, args):
-        dataloader = keyword_search.LocalDataLoader()
-        dataloaderservice = keyword_search.DataLoaderService(dataloader)
+        dataloader = datarepo.LocalDataLoader()
+        dataloaderservice = datarepo.DataLoaderService(dataloader)
         return dataloaderservice.load(args) 
+
+class DataLoadBinary:
+    @classmethod
+    def fetch(cls, args):
+        dataloader = datarepo.LocalDataLoaderBinary()
+        dataloaderservice = datarepo.DataLoaderService(dataloader)
+        return dataloaderservice.load(args)
 
 class Preprocessor:
     def __init__(self):
         self.stemmer = PorterStemmer()
-        mappings = defaultdict(dict)
-        self.table = str.maketrans(dict(mappings))
-        for s in string.punctuation: mappings[s] = ''
         self.records = json.loads(DataLoad.fetch('data/movies.json'))
         self.stopwords = self.process_stop_words(DataLoad.fetch('data/stopwords.txt').splitlines())
 
-    def clean(self, sentence):
-        return sentence.lower().translate(self.table)
+    def clean(self, text):
+        text.lower()
+        text = text.translate(str.maketrans("", "", string.punctuation))
+        return text
 
     def process_stop_words(self, stopwords):
         cleaned = [self.clean(stopword) for stopword in stopwords]
         return cleaned
 
     def tokenize_text(self, sentence):
-        return [self.stemmer.stem(word) for word in sentence.split() if  word not in self.stopwords ]   
+        return [self.stemmer.stem(self.clean(word)) for word in sentence.split() if  word not in self.stopwords ]   
 
 class Interface:
 
     def search(self, keyword):
         self.p = Preprocessor()
         results = set()
+        self.load_command()
         keyword_tokens = self.p.tokenize_text(self.p.clean(keyword))
-        for record in self.p.records['movies']:
-            title = self.p.clean(record['title'])
-            for keyword in keyword_tokens:
-                if keyword in title:
-                    results.add(record['title'])
-        return list(results)
+        for keyword in keyword_tokens:
+            docids = self.inverted_index[keyword]
+        for docid in docids:
+            results.add(self.docmap[docid])
+        return results
 
     def build_command(self):
         i = InvertedIndex()
         i.build()
         docs = i.get_documents('merida')
         docs = list(docs)
-        print(f"First document for token 'merida' = {docs[0]}")
 
+    def load_command(self):
+       dirname = os.path.dirname(__file__)
+
+       index_filename = os.path.join(dirname, '../cache/index.pkl')
+       docmap_filename = os.path.join(dirname, '../cache/docmap.pkl')
+       self.inverted_index = DataLoadBinary.fetch(index_filename)
+       self.docmap  = DataLoadBinary.fetch(docmap_filename)
 
 class InvertedIndex:
     def __init__(self):

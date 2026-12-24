@@ -11,7 +11,7 @@ def main() -> None:
     search_parser.add_argument("query", type=str, help="Search query")
 
     build_parser = subparsers.add_parser("build", help="build movies index")
-    search_parser.add_argument("query", type=str, help="build query")
+    #build_parser.add_argument("query", type=str, help="build query")
 
     args = parser.parse_args()
 
