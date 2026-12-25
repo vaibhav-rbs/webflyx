@@ -19,6 +19,10 @@ def main() -> None:
     idf_parser = subparsers.add_parser("idf", help="Search idf using term")
     idf_parser.add_argument("term", type=str, help="term query")
 
+    tfidf_parser = subparsers.add_parser("tfidf", help="generates tfidf using docid and term")
+    tfidf_parser.add_argument("docid", type=str, help="docid query")
+    tfidf_parser.add_argument("term", type=str, help="term query")
+
     args = parser.parse_args()
 
     match args.command:
@@ -34,6 +38,9 @@ def main() -> None:
         case "idf":
             idf = s.idf_command(args.term)
             print(f"Inverse document frequency of '{args.term}': {idf:.2f}")
+        case "tfidf":
+            tf_idf = s.tfidf_command(args.docid, args.term)
+            print(f"TF-IDF score of '{args.term}' in document '{args.docid}': {tf_idf:.2f}")
         case _:
             parser.print_help()
 

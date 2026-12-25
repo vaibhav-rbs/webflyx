@@ -43,10 +43,13 @@ class Preprocessor:
 
 class Interface:
 
-    def search(self, keyword):
+    def __init__(self):
+        self.iindex = InvertedIndex()
         self.p = Preprocessor()
-        results = set()
         self.load_command()
+
+    def search(self, keyword):
+        results = set()
         keyword_tokens = self.p.tokenize_text(self.p.clean(keyword))
         for keyword in keyword_tokens:
             docids = self.inverted_index[keyword]
@@ -55,27 +58,23 @@ class Interface:
         return results
 
     def build_command(self):
-        i = InvertedIndex()
-        i.build()
+        self.iindex.build()
 
     def tf_command(self, doc_id, term):
-        i = InvertedIndex()
-        self.load_command()
         key = (int(doc_id),term)
         freq = self.tfmap[key]
         return freq
 
     def idf_command(self, term):
-        self.load_command()
-        self.p = Preprocessor()
         tokens = self.p.tokenize_text(term)
         total_doc_count = len(self.docmap)
         term_match_doc_count = len(self.inverted_index[tokens[0]]) 
-
-        print(total_doc_count, term_match_doc_count)
-
         idf = math.log((total_doc_count + 1) / (term_match_doc_count + 1))
         return idf
+
+    def tfidf_command(self, doc_id, term):
+        return self.tf_command(doc_id, term) * self.idf_command(term)
+
 
     def load_command(self):
        dirname = os.path.dirname(__file__)
