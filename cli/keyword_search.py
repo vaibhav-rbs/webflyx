@@ -2,6 +2,8 @@ import pickle
 import string
 import json
 import os
+import math
+
 from collections import defaultdict, Counter
 
 from nltk.stem import PorterStemmer
@@ -63,9 +65,20 @@ class Interface:
         freq = self.tfmap[key]
         return freq
 
+    def idf_command(self, term):
+        self.load_command()
+        self.p = Preprocessor()
+        tokens = self.p.tokenize_text(term)
+        total_doc_count = len(self.docmap)
+        term_match_doc_count = len(self.inverted_index[tokens[0]]) 
+
+        print(total_doc_count, term_match_doc_count)
+
+        idf = math.log((total_doc_count + 1) / (term_match_doc_count + 1))
+        return idf
+
     def load_command(self):
        dirname = os.path.dirname(__file__)
-
        index_filename = os.path.join(dirname, '../cache/index.pkl')
        docmap_filename = os.path.join(dirname, '../cache/docmap.pkl')
        termf_filename = os.path.join(dirname, '../cache/term_frequencies.pkl')

@@ -16,6 +16,9 @@ def main() -> None:
     tf_parser.add_argument("docid", type=str, help="docid query")
     tf_parser.add_argument("term", type=str, help="term query")
 
+    idf_parser = subparsers.add_parser("idf", help="Search idf using term")
+    idf_parser.add_argument("term", type=str, help="term query")
+
     args = parser.parse_args()
 
     match args.command:
@@ -28,6 +31,9 @@ def main() -> None:
             s.build_command()
         case "tf":
             print(s.tf_command(args.docid, args.term))
+        case "idf":
+            idf = s.idf_command(args.term)
+            print(f"Inverse document frequency of '{args.term}': {idf:.2f}")
         case _:
             parser.print_help()
 
