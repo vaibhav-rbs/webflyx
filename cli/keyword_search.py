@@ -2,7 +2,7 @@ import pickle
 import string
 import json
 import os
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 from nltk.stem import PorterStemmer
 
@@ -55,21 +55,29 @@ class Interface:
     def build_command(self):
         i = InvertedIndex()
         i.build()
-        docs = i.get_documents('merida')
-        docs = list(docs)
+
+    def tf_command(self, doc_id, term):
+        i = InvertedIndex()
+        self.load_command()
+        key = (int(doc_id),term)
+        freq = self.tfmap[key]
+        return freq
 
     def load_command(self):
        dirname = os.path.dirname(__file__)
 
        index_filename = os.path.join(dirname, '../cache/index.pkl')
        docmap_filename = os.path.join(dirname, '../cache/docmap.pkl')
+       termf_filename = os.path.join(dirname, '../cache/term_frequencies.pkl')
        self.inverted_index = DataLoadBinary.fetch(index_filename)
        self.docmap  = DataLoadBinary.fetch(docmap_filename)
+       self.tfmap  = DataLoadBinary.fetch(termf_filename)
 
 class InvertedIndex:
     def __init__(self):
         self.index = defaultdict(set) # tokens : set of docid
         self.docmap  = defaultdict(dict) # docid : full document object
+        self.tfmap = Counter() 
         self.p = Preprocessor()
 
     def __add_document(self, doc_id, text):
@@ -77,6 +85,7 @@ class InvertedIndex:
         for token in tokens:
             self.index[token].add(doc_id)
             self.docmap[doc_id] = text
+            self.tfmap[(doc_id, token)] += 1
 
     def get_documents(self, term):
         return self.index[term]
@@ -88,12 +97,13 @@ class InvertedIndex:
 
     def save(self):
        dirname = os.path.dirname(__file__)
-
        index_filename = os.path.join(dirname, '../cache/index.pkl')
        docmap_filename = os.path.join(dirname, '../cache/docmap.pkl')
-       if not os.path.exists(index_filename) or not  os.path.exists(docmap_filename):
-            with open(index_filename, 'wb') as handle:
-                pickle.dump(self.index, handle, protocol=pickle.HIGHEST_PROTOCOL)
+       termf_filename = os.path.join(dirname, '../cache/term_frequencies.pkl')
 
-            with open(docmap_filename, 'wb') as handle:
-                pickle.dump(self.docmap, handle, protocol=pickle.HIGHEST_PROTOCOL)
+       with open(index_filename, 'wb') as handle:
+            pickle.dump(self.index, handle, protocol=pickle.HIGHEST_PROTOCOL)
+       with open(docmap_filename, 'wb') as handle:
+            pickle.dump(self.docmap, handle, protocol=pickle.HIGHEST_PROTOCOL)
+       with open(termf_filename, 'wb') as handle:
+            pickle.dump(self.tfmap, handle, protocol=pickle.HIGHEST_PROTOCOL)

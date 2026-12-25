@@ -11,7 +11,10 @@ def main() -> None:
     search_parser.add_argument("query", type=str, help="Search query")
 
     build_parser = subparsers.add_parser("build", help="build movies index")
-    #build_parser.add_argument("query", type=str, help="build query")
+    
+    tf_parser = subparsers.add_parser("tf", help="Search tf using docid and term")
+    tf_parser.add_argument("docid", type=str, help="docid query")
+    tf_parser.add_argument("term", type=str, help="term query")
 
     args = parser.parse_args()
 
@@ -23,6 +26,8 @@ def main() -> None:
                 print(r,)
         case "build":
             s.build_command()
+        case "tf":
+            print(s.tf_command(args.docid, args.term))
         case _:
             parser.print_help()
 
