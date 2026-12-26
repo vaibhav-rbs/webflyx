@@ -23,6 +23,9 @@ def main() -> None:
     tfidf_parser.add_argument("docid", type=str, help="docid query")
     tfidf_parser.add_argument("term", type=str, help="term query")
 
+    bm25_idf_parser = subparsers.add_parser("bm25idf", help="Get BM25 IDF score for a given term")
+    bm25_idf_parser.add_argument("term", type=str, help="Term to get BM25 IDF score for")
+
     args = parser.parse_args()
 
     match args.command:
@@ -41,6 +44,9 @@ def main() -> None:
         case "tfidf":
             tf_idf = s.tfidf_command(args.docid, args.term)
             print(f"TF-IDF score of '{args.term}' in document '{args.docid}': {tf_idf:.2f}")
+        case "bm25idf":
+            bm25_idf = s.bm25idf_command(args.term)
+            print(f"BM25 IDF score of '{args.term}': {bm25_idf:.2f}")
         case _:
             parser.print_help()
 

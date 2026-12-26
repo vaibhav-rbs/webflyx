@@ -72,6 +72,13 @@ class Interface:
         idf = math.log((total_doc_count + 1) / (term_match_doc_count + 1))
         return idf
 
+    def bm25idf_command(self, term):
+        tokens = self.p.tokenize_text(term)
+        total_doc_count = len(self.docmap)
+        term_match_doc_count = len(self.inverted_index[tokens[0]]) 
+        bm25idf = math.log((total_doc_count - term_match_doc_count + 0.5) / (term_match_doc_count + 0.5) + 1)
+        return bm25idf
+
     def tfidf_command(self, doc_id, term):
         return self.tf_command(doc_id, term) * self.idf_command(term)
 
