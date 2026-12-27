@@ -8,6 +8,8 @@ from collections import defaultdict, Counter
 
 from nltk.stem import PorterStemmer
 
+BM25_K1 = 1.5
+
 from lib import datarepo
 class DataLoad:
     @classmethod
@@ -82,6 +84,13 @@ class Interface:
     def tfidf_command(self, doc_id, term):
         return self.tf_command(doc_id, term) * self.idf_command(term)
 
+    def get_bm25_tf(self, doc_id, term, k1=BM25_K1):
+        tf = self.tf_command(doc_id, term)
+        return (tf * (k1 + 1)) / (tf + k1)
+
+    def bm25_tf_command(self, doc_id, term, k1=BM25_K1):
+        tokens = self.p.tokenize_text(term)
+        return self.get_bm25_tf(doc_id, tokens[0], k1=BM25_K1)
 
     def load_command(self):
        dirname = os.path.dirname(__file__)
