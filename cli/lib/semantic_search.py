@@ -262,7 +262,7 @@ class ChunkedSemanticSearch(SemanticSearch):
                     {"movie_idx": idx, "chunk_idx": i, "total_chunks": len(chunks)}
                 )
 
-        self.chunk_embeddings = self.model.encode(git , show_progress_bar=True)
+        self.chunk_embeddings = self.model.encode(all_chunks, show_progress_bar=True)
         self.chunk_metadata = chunk_metadata
 
         os.makedirs(os.path.dirname(CHUNK_EMBEDDINGS_PATH), exist_ok=True)
